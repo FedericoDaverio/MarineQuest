@@ -7,23 +7,25 @@ window.SCENES=[
  {name:['Océano polar','Polar ocean','Oceano polare'],bg:'polar',animals:[['Emperor penguin','penguin',.17,.41,99],['Beluga whale','whale',.62,.27,117],['Narwhal','narwhal',.36,.61,110],['Walrus','walrus',.81,.72,98],['Antarctic krill','shrimp',.17,.79,70],['Leopard seal','seal',.74,.46,100]]},
  {name:['Profundidades','Deep sea','Abissi'],bg:'deep',animals:[['Black seadevil','angler',.22,.27,83],['Vampire squid','squid',.72,.23,93],['Dumbo octopus','dumbo',.47,.53,92],['Giant isopod','isopod',.20,.80,80],['Giant tube worm','worm',.83,.84,81],['Sea pig','seapig',.57,.84,69],['Pelican eel','eel',.87,.46,106]]}
 ];
-window.drawScene=function(canvas,scene,solved,clicked){
- const W=1200,H=650,c=canvas.getContext('2d');canvas.width=W;canvas.height=H;
+window.drawScene=function(canvas,scene,solved,clicked,W=1200,H=650){
+ const c=canvas.getContext('2d');canvas.width=W;canvas.height=H;
+ // Keep the figures at their original proportions. Expand the environment rather than stretching it.
+ const sx=W/1200,sy=H/650,density=Math.max(sx,sy);
  const rand=(i)=>{const a=Math.sin(i*91.37+scene.bg.length*43.7)*43758.5453;return a-Math.floor(a)};
  const shades={reef:['#a7adad','#6a777a','#444b4d'],open:['#b9c0c3','#6a7c84','#34434d'],sand:['#bfc2be','#818989','#646664'],kelp:['#919c99','#535e5e','#363e3d'],polar:['#d6dedf','#899ca1','#586d78'],deep:['#4a535b','#30383e','#171f25']};
  const [a,b,d]=shades[scene.bg];let grad=c.createLinearGradient(0,0,0,H);grad.addColorStop(0,a);grad.addColorStop(.65,b);grad.addColorStop(1,d);c.fillStyle=grad;c.fillRect(0,0,W,H);
  const ellipse=(x,y,rx,ry,fill,stroke=null)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.stroke()}};
  const path=(points,fill,stroke=null)=>{c.beginPath();c.moveTo(...points[0]);for(let i=1;i<points.length;i++)c.lineTo(...points[i]);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.stroke()}};
  // Light shafts and suspended particles, intentionally low contrast.
- c.save();c.globalAlpha=.055;for(let i=0;i<7;i++)path([[i*200-40,0],[i*200+20,0],[i*200+180,H],[i*200-40,H]],'#fff');c.restore();
- for(let i=0;i<210;i++)ellipse(rand(i+4)*W,rand(i+800)*H,1+rand(i+7)*2,1+rand(i+9)*2,'#ffffff20');
- if(scene.bg==='polar')for(let i=0;i<11;i++)path([[i*130-30,0],[i*130+115,0],[i*130+65,65+rand(i)*65],[i*130+20,28]],'#e3e5e5');
- if(scene.bg!=='open'){c.beginPath();c.moveTo(0,H*.79);for(let i=0;i<=12;i++)c.lineTo(i*100,H*(.78+rand(i+200)*.12));c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fillStyle=d;c.fill();for(let i=0;i<80;i++){let x=rand(i+25)*W,y=H*.79+rand(i+91)*H*.21;ellipse(x,y,9+rand(i+42)*25,3+rand(i+56)*10,i%2?'#737b7a':'#515b5c')}}
+ c.save();c.globalAlpha=.055;for(let i=0;i<Math.ceil(7*sx);i++)path([[i*200-40,0],[i*200+20,0],[i*200+180,H],[i*200-40,H]],'#fff');c.restore();
+ for(let i=0;i<Math.ceil(210*density);i++)ellipse(rand(i+4)*W,rand(i+800)*H,1+rand(i+7)*2,1+rand(i+9)*2,'#ffffff20');
+ if(scene.bg==='polar')for(let i=0;i<Math.ceil(11*sx);i++)path([[i*130-30,0],[i*130+115,0],[i*130+65,65+rand(i)*65],[i*130+20,28]],'#e3e5e5');
+ if(scene.bg!=='open'){c.beginPath();c.moveTo(0,H*.79);for(let i=0;i<=12;i++)c.lineTo(i*W/12,H*(.78+rand(i+200)*.12));c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fillStyle=d;c.fill();for(let i=0;i<Math.ceil(80*density);i++){let x=rand(i+25)*W,y=H*.79+rand(i+91)*H*.21;ellipse(x,y,9+rand(i+42)*25,3+rand(i+56)*10,i%2?'#737b7a':'#515b5c')}}
  function plant(x,y,h,seed){c.save();c.translate(x,y);c.lineCap='round';for(let j=0;j<4;j++){let dx=(j-1.5)*17,hh=h*(.55+rand(seed+j)*.45);c.lineWidth=3;c.strokeStyle='#495454';c.beginPath();c.moveTo(0,0);c.bezierCurveTo(dx*.4,-hh*.25,dx*1.5,-hh*.64,dx,-hh);c.stroke();for(let k=1;k<=4;k++){let t=k/5,xx=dx*t,yy=-hh*t,dir=(k+j)%2?1:-1;c.beginPath();c.moveTo(xx,yy);c.quadraticCurveTo(xx+dir*25,-hh*(t+.04),xx+dir*22,-hh*(t+.18));c.quadraticCurveTo(xx+dir*8,-hh*(t+.11),xx,yy);c.fillStyle=j%2?'#838e8a':'#697775';c.fill();c.strokeStyle='#4f5b59';c.lineWidth=1;c.stroke()}}c.restore()}
  function coral(x,y,h){c.save();c.translate(x,y);c.strokeStyle='#9a9d99';c.lineWidth=10;c.lineCap='round';for(let j=-2;j<=2;j++){c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(j*27,-h*.45,j*28,-h*(.68+rand(j+46)*.29));c.stroke();c.beginPath();c.moveTo(j*22,-h*.5);c.lineTo(j*35+17,-h*.75);c.stroke()}c.restore()}
- if(scene.bg!=='open'){for(let i=0;i<14;i++){let x=rand(i+581)*W,y=H*(.77+rand(i+641)*.2),rx=20+rand(i+421)*47,ry=8+rand(i+322)*22;ellipse(x,y,rx,ry,'#576260','#414b4c');c.beginPath();c.ellipse(x-4,y-3,rx*.71,ry*.62,0,Math.PI,Math.PI*1.9);c.strokeStyle='#8a9492';c.lineWidth=1.6;c.stroke()}}
- if(['reef','kelp','sand'].includes(scene.bg)){for(let i=0;i<19;i++){const x=rand(i+93)*W,y=H*(.8+rand(i+987)*.19),h=40+rand(i+24)*(scene.bg==='kelp'?245:105); if(scene.bg==='reef'&&i%2)coral(x,y,h);else plant(x,y,h,i)}}
- for(let i=0;i<9;i++){let x=rand(i+1542)*W,y=(.12+rand(i+1640)*.57)*H; c.save();c.globalAlpha=.23;ellipse(x,y,9+rand(i+52)*8,4,'#485658');path([[x+9,y],[x+20,y-6],[x+20,y+6]],'#485658');c.restore()}
+ if(scene.bg!=='open'){for(let i=0;i<Math.ceil(14*density);i++){let x=rand(i+581)*W,y=H*(.77+rand(i+641)*.2),rx=20+rand(i+421)*47,ry=8+rand(i+322)*22;ellipse(x,y,rx,ry,'#576260','#414b4c');c.beginPath();c.ellipse(x-4,y-3,rx*.71,ry*.62,0,Math.PI,Math.PI*1.9);c.strokeStyle='#8a9492';c.lineWidth=1.6;c.stroke()}}
+ if(['reef','kelp','sand'].includes(scene.bg)){for(let i=0;i<Math.ceil(19*density);i++){const x=rand(i+93)*W,y=H*(.8+rand(i+987)*.19),h=40+rand(i+24)*(scene.bg==='kelp'?245:105); if(scene.bg==='reef'&&i%2)coral(x,y,h);else plant(x,y,h,i)}}
+ for(let i=0;i<Math.ceil(9*density);i++){let x=rand(i+1542)*W,y=(.12+rand(i+1640)*.57)*H; c.save();c.globalAlpha=.23;ellipse(x,y,9+rand(i+52)*8,4,'#485658');path([[x+9,y],[x+20,y-6],[x+20,y+6]],'#485658');c.restore()}
  function animal(type,x,y,s,color){c.save();c.translate(x,y);c.scale(s/100,s/100);c.lineWidth=2.4;c.lineJoin='round';c.lineCap='round';
   const colors={clown:'#f18a35',seahorse:'#e4b343',octopus:'#c66c60',star:'#319dcc',turtle:'#65994b',lion:'#c86c44',clam:'#7baaaa',whale:'#578ea9',dolphin:'#829cb4',sail:'#4c9abe',ray:'#377e99',jelly:'#bca9ef',shark:'#608c9a',flatfish:'#b0a47d',hermit:'#dc8353',squid:'#ab6282',sanddollar:'#e7d79f',eel:'#7cb067',otter:'#9f744c',seal:'#9b8f7b',urchin:'#8355b9',lobster:'#ce654a',sunstar:'#e48e48',penguin:'#263b4d',narwhal:'#8f9ba9',walrus:'#b17d56',shrimp:'#e28a9e',angler:'#b49872',dumbo:'#edae80',isopod:'#b9a583',worm:'#ee674f',seapig:'#e8a4ad'};
   let f=color?(colors[type]||'#6eb1ab'):'#7f8686',light=color?'#e7e9cf':'#b7baba',dark=color?'#254452':'#464c4c';
